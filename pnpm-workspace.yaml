@@ -2,3 +2,8 @@ onlyBuiltDependencies:
   - '@parcel/watcher'
   - esbuild
   - vue-demi
+
+# Remove when these tooling dependencies accept patched major versions.
+overrides:
+  '@mapbox/node-pre-gyp@2.0.3>tar': ^8.1.10
+  'minimatch@10': ^11.0.19
