@@ -56,7 +56,24 @@ export default defineNuxtConfig({
       sensitive: true,
     },
   },
-  modules: ["@nuxtjs/supabase", "@nuxtjs/i18n", "@pinia/nuxt"],
+  modules: [
+    "@nuxtjs/supabase",
+    "@nuxtjs/i18n",
+    "@pinia/nuxt",
+    "@nuxtjs/mcp-toolkit",
+  ],
+  // Public, read-only tools in server/mcp/tools. No login: they may only
+  // return data that anonymous visitors can already see.
+  mcp: {
+    name: "Twaalf Provincies",
+    route: "/mcp",
+  },
+  nitro: {
+    experimental: {
+      // The MCP tools read the current request with useEvent().
+      asyncContext: true,
+    },
+  },
   supabase: {
     types: "~/types/database.types.ts",
     cookieOptions: {
