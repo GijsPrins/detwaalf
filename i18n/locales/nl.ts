@@ -58,6 +58,7 @@ export default {
     adminMessages: "Berichten",
     adminSlugs: "Slugwoorden",
     adminEvents: "Events toevoegen",
+    adminSeries: "Reeksen",
     verifyEmail: "Bevestig je e-mail",
     publicProfile: "Profiel",
   },
@@ -352,6 +353,12 @@ export default {
     registrationOpens: "Inschrijving opent",
     registrationDeadline: "Inschrijfdeadline",
     website: "Website evenement",
+    editions: {
+      title: "Edities",
+      empty: "Er is nog geen volgende editie toegevoegd.",
+      add: "Nieuwe editie toevoegen",
+      unlink: "Ontkoppelen",
+    },
     register: "Inschrijven",
     registrationStatus: {
       open: "Inschrijving is open",
@@ -428,6 +435,15 @@ export default {
   eventForm: {
     titleAdd: "Evenement toevoegen",
     titleEdit: "Evenement bewerken",
+    titleEdition: "Nieuwe editie toevoegen",
+    edition: {
+      source: "Nieuwe editie van {name} ({date})",
+      description:
+        "De gegevens van de vorige editie zijn overgenomen. Controleer ze en vul de nieuwe datum in.",
+      dateLoading: "Nieuwe datum zoeken op de website…",
+      dateFound: "Datum gelezen van de website. Controleer deze.",
+      dateNotFound: "Geen nieuwe datum gevonden op de website.",
+    },
     addDistance: "Afstand toevoegen",
     removeDistance: "Verwijderen",
     distanceHelp:
@@ -584,6 +600,29 @@ export default {
       messages: "Berichten",
       slugs: "Slugwoorden",
       events: "Events",
+      series: "Reeksen",
+    },
+    series: {
+      title: "Reeksen",
+      subtitle: "Koppel de jaarlijkse edities van hetzelfde event aan elkaar.",
+      loadFailed: "Kon de reeksen niet laden. Probeer de pagina te vernieuwen.",
+      actionFailed: "Dat is niet gelukt. Probeer het opnieuw.",
+      suggestions: {
+        title: "Koppelvoorstellen",
+        description:
+          "Events in verschillende jaren met dezelfde website of een sterk gelijkende naam.",
+        empty: "Geen voorstellen.",
+        and: "en",
+        link: "Koppelen",
+        dismiss: "Geen editie",
+      },
+      awaiting: {
+        title: "Nog geen nieuwe editie",
+        description:
+          "Afgelopen events van de laatste twee jaar waar nog geen volgende editie van is.",
+        empty: "Alle recente events hebben een volgende editie.",
+        add: "Nieuwe editie",
+      },
     },
     messages: {
       title: "Berichten",

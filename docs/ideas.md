@@ -53,6 +53,8 @@ All require multi-user to be stable and tested first.
 |---|---|---|
 | ~~Upcoming events view~~ | ~~Calendar or list view of upcoming events the user has not yet participated in~~ | Done |
 | Per-province suggestions | Show upcoming events per province as suggestions (external links) | **Could** |
+| Link editions during bulk intake | When a pasted row looks like a new edition of an existing event, link it on save instead of through the suggestions on `/admin/series` | **Could** |
+| Batch date lookup for next editions | On `/admin/series`, read the new date from the organiser's site for every past event without a next edition and queue the results as bulk intake rows | **Could** |
 | GPX route display | Add `gpx_path` field (Supabase Storage) to `events` table. On the event detail page, parse the GPX file and render the route on a Leaflet + OSM-tiles map. Province auto-fill via Nominatim already planned. | **Could** |
 
 ---
@@ -86,4 +88,5 @@ These require significant architectural decisions and are not planned for the ne
 | Public registration | `/register` page is live and functional |
 | Upcoming events view | Events list groups upcoming events by date, separated from past events |
 | Event list modes | Events page has top-level `Aankomend`, `Afgelopen`, and `Mijn deelnames` views. Past events are directly reachable from onboarding/dashboard flows, and event detail links preserve the originating list view. |
+| Yearly editions | Editions of the same event are linked in a series; event pages list them, a new edition is pre-filled from the previous one, and `/admin/series` suggests links |
 | GDPR compliance — right to erasure | Handled via the contact form; users can request deletion manually |

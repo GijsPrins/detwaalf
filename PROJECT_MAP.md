@@ -97,7 +97,7 @@ docs/
 | Events | `pages/events/*`, `components/event/*` | Event catalog, detail view, event creation/editing, and participation status controls. |
 | Participation | `components/participation/*`, `useSetParticipation`, `useCompleteParticipation` | Tracks interested/signed up/completed/DNS/DNF and finish metadata. |
 | Profiles | `pages/profile/index.vue`, `pages/profile/[slug].vue` | Private profile settings plus public progress profile by slug. |
-| Admin | `pages/admin/messages.vue`, `pages/admin/slugs.vue`, `pages/admin/events.vue` | Role-gated admin UI for contact messages, slug word management, and bulk event intake. |
+| Admin | `pages/admin/messages.vue`, `pages/admin/slugs.vue`, `pages/admin/events.vue`, `pages/admin/series.vue` | Role-gated admin UI for contact messages, slug word management, bulk event intake, and linking yearly editions. |
 
 ## Data Layer Conventions
 
@@ -124,6 +124,7 @@ Current examples:
 | Domain | Query module | Common composables |
 | --- | --- | --- |
 | Events and participations | `queries/events.ts` | `useEventList`, `useEvent`, `useAddEvent`, `useUpdateEvent`, `useSetParticipation`, `useCompleteParticipation` |
+| Event series (yearly editions) | `queries/eventSeries.ts` | `useEventSeriesMembers`, `useEventEditions`, `useEditionDismissals`, `useLinkEvents`, `useUnlinkEvent`, `useDismissEditionSuggestion` |
 | Profiles | `queries/profiles.ts` | `useProfile`, `usePublicProfile` |
 | Contact messages | `queries/contactMessages.ts` | `useContactMessages`, `useUnreadContactMessagesCount`, `useMarkMessageRead` |
 | Slug words | `queries/slugWords.ts` | `useSlugWords` |
@@ -163,6 +164,14 @@ The paste box takes plain websites or complete lines (`website; naam; datum; pla
 "Ophalen" calls `POST /api/admin/event-hints`, which is admin-only. It fetches the organiser page through `server/utils/eventPageFetch.ts` and returns suggestions from `app/utils/eventPageHints.ts` (schema.org event data first, then page title, dates, distances and the most likely registration link found in the page). Hints only fill empty fields. When no place is known, the page tries the place-like words in the event name (`extractPlaceCandidates` in `app/utils/provinceLookup.ts`) against Nominatim towns and cities, one request per second, to fill the place and province. The fetch only allows http(s) on default ports, blocks private, loopback and link-local addresses on every redirect hop (`app/utils/networkAddress.ts`), times out after 8 seconds and reads at most 2 MB. It does not protect against DNS answers that change between the check and the connect, which is acceptable because only admins can call it.
 
 When a composable needs the current authenticated user for a write, call `supabase.auth.getUser()` inside the `queryFn` or `mutationFn`. Use `useSupabaseUser()` for reactive UI and cache keys.
+
+## Event Series
+
+Yearly editions of the same event share a series (`event_series_members`, see `docs/schema.md`). `useEventEditions` feeds the "Edities" block on the event page: the other editions with the signed-in runner's own status and finish time, plus "Nieuwe editie toevoegen" on a past event that has no later edition yet.
+
+That link opens `/events/new?from=<event id>`. The form copies name, place, province, distances, website and registration link from the previous edition, leaves the dates empty and saves through `create_event_edition`, which links the new event in the same transaction. For admins the form also asks `POST /api/admin/event-hints` for the first date on the organiser's site after the previous edition; other users type the date.
+
+`/admin/series` shows two lists computed in `app/utils/eventEditions.ts`: link suggestions (events or whole series in the same province and different years, with the same website host or a near-identical name once years and ordinals are stripped) and recent past events without a next edition. Accepting a suggestion calls `link_events`; rejecting it stores the pairs in `event_edition_dismissals`. Linking, unlinking and dismissing are checked in the database for the `admin` or `event_manager` role.
 
 ## Domain Conventions
 

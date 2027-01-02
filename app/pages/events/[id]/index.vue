@@ -44,6 +44,12 @@ const { data: participation } = useEventParticipation(eventId);
 const { data: allEvents } = useEventList();
 const { data: participations } = useParticipations();
 const canEdit = useCanEditEvent(event);
+const { data: canManageEvents } = useCanManageEvents();
+const { editions, hasEditions, newEditionTarget } = useEventEditions(eventId);
+const { mutate: unlinkEvent, isPending: isUnlinking } = useUnlinkEvent();
+const showEditions = computed(
+  () => hasEditions.value || newEditionTarget.value !== null,
+);
 const { mutate: setStatus, isPending: isSettingStatus } =
   useSetParticipation(eventId);
 const { mutate: clearStatus, isPending: isClearingStatus } =
@@ -808,6 +814,15 @@ const registrationStatus = computed(() => {
           </div>
         </div>
       </div>
+
+      <EventEditions
+        v-if="showEditions"
+        :editions="editions"
+        :new-edition-target="newEditionTarget"
+        :can-unlink="!!canManageEvents"
+        :is-unlinking="isUnlinking"
+        @unlink="unlinkEvent(event.id)"
+      />
       </template>
 
       <!-- Participation -->

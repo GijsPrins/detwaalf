@@ -74,7 +74,7 @@ function tokenSimilarity(a: string[], b: string[]): number {
   return overlap / Math.min(aSet.size, bSet.size);
 }
 
-function nameSimilarity(a: string, b: string): number {
+export function nameSimilarity(a: string, b: string): number {
   const normalizedA = normalizeText(a);
   const normalizedB = normalizeText(b);
   if (!normalizedA || !normalizedB) return 0;
