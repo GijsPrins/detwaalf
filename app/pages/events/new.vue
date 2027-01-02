@@ -7,11 +7,12 @@ import {
 import { normalizeHttpUrlInput } from "~/utils/httpUrl";
 import { findPotentialDuplicateEvents } from "~/utils/eventDuplicates";
 import { formatEventDate } from "~/mappers/events";
+import { pickNextEditionDate } from "~/utils/eventEditions";
 
 definePageMeta({ layout: "default" });
 
 const { t } = useI18n();
-useHead(() => ({ title: t("eventForm.titleAdd") }));
+const route = useRoute();
 
 const { data: provinces } = useProvinces();
 const { data: events } = useEventList();
@@ -28,6 +29,81 @@ const form = reactive({
   registrationUrl: "",
   registrationOpens: "",
   registrationDeadline: "",
+});
+
+// "Nieuwe editie" on an event opens this form with ?from=<event id>.
+const sourceEvent = computed(
+  () => (events.value ?? []).find((event) => event.id === route.query.from) ?? null,
+);
+const pageTitle = computed(() =>
+  t(sourceEvent.value ? "eventForm.titleEdition" : "eventForm.titleAdd"),
+);
+useHead(() => ({ title: pageTitle.value }));
+
+const { data: isAdmin } = useHasRole("admin");
+const { mutateAsync: fetchHints } = useEventPageHints();
+type EditionDateLookup = "idle" | "loading" | "found" | "notFound" | "skipped";
+const editionDateLookup = ref<EditionDateLookup>("idle");
+const prefilledFromEventId = ref<string | null>(null);
+
+// Everything but the dates carries over from the previous edition.
+watch(
+  sourceEvent,
+  (source) => {
+    if (!source || prefilledFromEventId.value === source.id) return;
+    prefilledFromEventId.value = source.id;
+
+    form.name = source.name;
+    form.location = source.location ?? "";
+    form.provinceId = source.province_id;
+    form.eventUrl = source.event_url ?? "";
+    form.registrationUrl = source.registration_url ?? "";
+    if (source.event_distances.length > 0) {
+      form.distances = normalizeEventDistanceInputs(
+        [...source.event_distances]
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((item) => ({
+            distance: item.distance,
+            distanceCategory: item.distance_category,
+          })),
+      );
+    }
+  },
+  { immediate: true },
+);
+
+// Reading the organiser's site is an admin-only server route; other users
+// type the date themselves.
+async function lookUpEditionDate() {
+  const source = sourceEvent.value;
+  if (!source?.event_url || !isAdmin.value) return;
+  if (editionDateLookup.value !== "idle") return;
+
+  editionDateLookup.value = "loading";
+  try {
+    const hints = await fetchHints(source.event_url);
+    const date = pickNextEditionDate(hints.dates, source.event_date);
+    if (!date) {
+      editionDateLookup.value = "notFound";
+    } else if (form.eventDate) {
+      // The admin typed a date while the lookup was running.
+      editionDateLookup.value = "skipped";
+    } else {
+      form.eventDate = date;
+      editionDateLookup.value = "found";
+    }
+  } catch {
+    editionDateLookup.value = "notFound";
+  }
+}
+
+watch([sourceEvent, isAdmin], lookUpEditionDate, { immediate: true });
+
+const editionDateMessage = computed(() => {
+  if (editionDateLookup.value === "loading") return t("eventForm.edition.dateLoading");
+  if (editionDateLookup.value === "found") return t("eventForm.edition.dateFound");
+  if (editionDateLookup.value === "notFound") return t("eventForm.edition.dateNotFound");
+  return null;
 });
 
 const provinceAutoFilled = ref(false);
@@ -92,6 +168,7 @@ function submit() {
     registration_url: registrationUrl.value || null,
     registration_opens: form.registrationOpens || null,
     registration_deadline: form.registrationDeadline || null,
+    sourceEventId: sourceEvent.value?.id ?? null,
   });
 }
 </script>
@@ -99,8 +176,29 @@ function submit() {
 <template>
   <div class="page-data-container">
     <h1 class="text-2xl font-bold text-gray-900 tracking-tight mb-6">
-      {{ t("eventForm.titleAdd") }}
+      {{ pageTitle }}
     </h1>
+
+    <div
+      v-if="sourceEvent"
+      class="bg-white rounded-xl border border-gray-100 p-5 mb-6"
+      data-testid="edition-source"
+    >
+      <p class="text-sm font-semibold text-gray-900">
+        {{
+          t("eventForm.edition.source", {
+            name: sourceEvent.name,
+            date: formatEventDate(sourceEvent.event_date),
+          })
+        }}
+      </p>
+      <p class="text-sm text-gray-500 leading-relaxed mt-1">
+        {{ t("eventForm.edition.description") }}
+      </p>
+      <p v-if="editionDateMessage" class="text-xs text-orange-600 mt-2" role="status">
+        {{ editionDateMessage }}
+      </p>
+    </div>
 
     <form class="flex flex-col gap-5" @submit.prevent="submit">
       <!-- Naam -->

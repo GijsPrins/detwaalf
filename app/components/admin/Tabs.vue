@@ -1,5 +1,5 @@
 <script setup lang="ts">
-type AdminTab = "messages" | "slugs" | "events";
+type AdminTab = "messages" | "slugs" | "events" | "series";
 
 defineProps<{
   active: AdminTab;
@@ -11,6 +11,7 @@ const tabs: { id: AdminTab; to: string }[] = [
   { id: "messages", to: "/admin/messages" },
   { id: "slugs", to: "/admin/slugs" },
   { id: "events", to: "/admin/events" },
+  { id: "series", to: "/admin/series" },
 ];
 </script>
 
